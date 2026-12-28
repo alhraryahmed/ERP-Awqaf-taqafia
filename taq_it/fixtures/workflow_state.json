@@ -75,15 +75,6 @@
   "docstatus": 0,
   "doctype": "Workflow State",
   "icon": "",
-  "modified": "2025-10-13 16:05:25.138615",
-  "name": "طلب نشاط",
-  "style": "Inverse",
-  "workflow_state_name": "طلب نشاط"
- },
- {
-  "docstatus": 0,
-  "doctype": "Workflow State",
-  "icon": "",
   "modified": "2025-10-13 16:04:54.988118",
   "name": "نشاط محال",
   "style": "Primary",
@@ -394,6 +385,15 @@
   "name": "Completed",
   "style": "Success",
   "workflow_state_name": "Completed"
+ },
+ {
+  "docstatus": 0,
+  "doctype": "Workflow State",
+  "icon": "",
+  "modified": "2025-10-13 16:05:25.138615",
+  "name": "طلب نشاط",
+  "style": "Inverse",
+  "workflow_state_name": "طلب نشاط"
  },
  {
   "docstatus": 0,

@@ -145,8 +145,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Target Audience",
-   "options": "tyac_taq",
-   "reqd": 1
+   "options": "tyac_taq"
   },
   {
    "fetch_from": "en.over_view",
@@ -161,8 +160,8 @@
  "has_web_view": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-20 19:13:46.525862",
- "modified_by": "a.alhrary@awqaf.gov.ly",
+ "modified": "2026-10-27 19:47:23.150812",
+ "modified_by": "alhraryahmed110@gmail.com",
  "module": "taqafia",
  "name": "active_taq",
  "owner": "Administrator",

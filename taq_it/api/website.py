@@ -11,6 +11,38 @@ CANCELLED_STATE = "نشاط ملغي"
 MAX_PAGE_LENGTH = 100
 
 
+def _preacher_gender_counts():
+	"""Count active male/female preachers from the waed_info gender field."""
+	filters = {"docstatus": ["<", 2]}
+	if not frappe.db.has_column("waed_info", "gender"):
+		return {"male_preachers": frappe.db.count("waed_info", filters), "female_preachers": 0}
+
+	# `gender` is a Link field. Classify each linked record by its display value
+	# when available, and also support legacy sites that store labels directly.
+	gender_doctype = frappe.get_meta("waed_info").get_field("gender").options
+	gender_rows = frappe.get_all(gender_doctype, fields=["name"], as_list=True)
+	labels = {"male": {"male", "ذكر", "واعظ"}, "female": {"female", "أنثى", "واعظة"}}
+	fields = {field.fieldname for field in frappe.get_meta(gender_doctype).fields}
+	display_field = next((field for field in ("gender_name", "gender", "name") if field in fields), "name")
+	values_by_name = {
+		str(name).strip().casefold(): str(label or name).strip().casefold()
+		for name, in gender_rows
+		for label in [frappe.db.get_value(gender_doctype, name, display_field)]
+	}
+	male_values = {name for name, label in values_by_name.items() if label in labels["male"]}
+	female_values = {name for name, label in values_by_name.items() if label in labels["female"]}
+	male_values.update(labels["male"])
+	female_values.update(labels["female"])
+
+	return {
+		# The existing preacher dashboard treats blank gender as male; preserve that
+		# rule here so the homepage agrees with its reported total (306).
+		"male_preachers": frappe.db.count("waed_info", {**filters, "gender": ["in", list(male_values)]})
+		+ frappe.db.count("waed_info", {**filters, "gender": ["is", "not set"]}),
+		"female_preachers": frappe.db.count("waed_info", {**filters, "gender": ["in", list(female_values)]}),
+	}
+
+
 def _page(limit, start):
 	return min(cint(limit) or 20, MAX_PAGE_LENGTH), max(cint(start), 0)
 
@@ -51,6 +83,7 @@ def _activity_filters(category=None, office=None, from_date=None, to_date=None, 
 
 
 def _serialize_activities(rows):
+	activity_ids = [r.name for r in rows if r.name]
 	titles = dict(
 		frappe.get_all(
 			"mak_taq",
@@ -60,10 +93,29 @@ def _serialize_activities(rows):
 		)
 	)
 	offices = _department_names(r.mak for r in rows)
+	sessions = frappe.get_all(
+		"Active Taq Preachers",
+		filters={"parent": ["in", activity_ids or [""]], "parenttype": "active_taq"},
+		fields=["parent", "preacher", "title", "lecture_time", "lecture_duration"],
+		order_by="idx asc",
+	)
+	preachers = _preacher_cards([s.preacher for s in sessions])
+	sessions_by_activity = {}
+	for session in sessions:
+		person = preachers.get(session.preacher)
+		if person:
+			sessions_by_activity.setdefault(session.parent, []).append({
+				"preacher": person,
+				"topic": session.title,
+				"time": session.lecture_time,
+				"duration": session.lecture_duration,
+			})
 	return [
 		{
 			"id": r.name,
 			"title": titles.get(r.en) or r.en,
+			"assignment": getattr(r, "assignment_type", None),
+			"route": getattr(r, "route", None),
 			"category": r.ty,
 			"office": offices.get(r.mak) or r.mak,
 			"office_id": r.mak,
@@ -72,22 +124,25 @@ def _serialize_activities(rows):
 			"status": r.workflow_state_wa,
 			"significant": bool(r.significant_event),
 			"live_stream_url": r.live_stream_url,
+			"sessions": sessions_by_activity.get(r.name, []),
 		}
 		for r in rows
 	]
 
 
 ACTIVITY_LIST_FIELDS = [
-	"name", "en", "ty", "mak", "da", "locc", "workflow_state_wa", "significant_event", "live_stream_url",
+	"name", "en", "ty", "mak", "da", "locc", "assignment_type", "route", "workflow_state_wa", "significant_event", "live_stream_url",
 ]
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])
 def get_activities(
-	limit=20, start=0, category=None, office=None, from_date=None, to_date=None, significant=None, order="desc"
+	limit=20, start=0, category=None, office=None, from_date=None, to_date=None, significant=None, approved_only=None, order="desc"
 ):
 	limit, start = _page(limit, start)
 	filters = _activity_filters(category, office, from_date, to_date, significant)
+	if cint(approved_only):
+		filters.extend([["docstatus", "=", 0], ["workflow_state_wa", "=", "تكليف معتمد"]])
 	rows = frappe.get_all(
 		"active_taq",
 		filters=filters,
@@ -123,8 +178,9 @@ def get_activity(id):
 	)
 
 	if doc.locc:
-		loc = frappe.db.get_value("loc_taq", doc.locc, "loc")
-		activity["coordinates"] = _location_coords(loc)
+		location = frappe.db.get_value("loc_taq", doc.locc, ["name_loc", "loc"], as_dict=True) or {}
+		activity["location"] = location.get("name_loc") or doc.locc
+		activity["coordinates"] = _location_coords(location.get("loc"))
 
 	sessions = frappe.get_all(
 		"Active Taq Preachers",
@@ -152,8 +208,12 @@ def _preacher_cards(ids):
 	rows = frappe.get_all(
 		"waed_info", filters={"name": ["in", ids]}, fields=["name", "namee", "office", "profile_picture"]
 	)
+	office_names = dict(frappe.get_all(
+		"Offices", filters={"name": ["in", [r.office for r in rows if r.office] or [""]]},
+		fields=["name", "office_name"], as_list=True
+	))
 	return {
-		r.name: {"id": r.name, "name": r.namee, "office": r.office, "photo": r.profile_picture} for r in rows
+		r.name: {"id": r.name, "name": r.namee, "office": office_names.get(r.office) or r.office, "photo": r.profile_picture} for r in rows
 	}
 
 
@@ -173,12 +233,22 @@ def get_preachers(limit=20, start=0, search=None, office=None):
 		limit_start=start,
 		limit_page_length=limit,
 	)
+	office_names = dict(frappe.get_all(
+		"Offices", filters={"name": ["in", [r.office for r in rows if r.office] or [""]]},
+		fields=["name", "office_name"], as_list=True
+	))
 	return {
-		"data": [{"id": r.name, "name": r.namee, "office": r.office, "photo": r.profile_picture} for r in rows],
+		"data": [{"id": r.name, "name": r.namee, "office": office_names.get(r.office) or r.office, "office_id": r.office, "photo": r.profile_picture} for r in rows],
 		"total": frappe.db.count("waed_info", filters),
 		"limit": limit,
 		"start": start,
 	}
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+def get_preacher_offices():
+	"""Return office choices used by preacher profiles."""
+	return frappe.get_all("Offices", fields=["name as id", "office_name as title"], order_by="office_name asc")
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])
@@ -201,9 +271,48 @@ def get_locations():
 
 
 @frappe.whitelist(allow_guest=True, methods=["GET"])
+def get_homepage_activities():
+	"""Return published homepage activities that are currently in their display period."""
+	meta = frappe.get_meta("Homepage Activity")
+	fields = {field.fieldname for field in meta.fields}
+	required = {"title", "overview", "logo", "publish", "permanent", "start_date", "end_date", "index_order"}
+	if not required.issubset(fields):
+		return []
+
+	filters = {"publish": 1}
+	if "docstatus" in fields:
+		filters["docstatus"] = ["<", 2]
+	rows = frappe.get_all(
+		"Homepage Activity",
+		filters=filters,
+		fields=["name", "title", "overview", "logo", "banner", "permanent", "start_date", "end_date", "index_order"],
+		order_by="index_order asc, modified desc",
+	)
+	current_date = getdate(today())
+	return [
+		{
+			"id": row.name,
+			"title": row.title,
+			"overview": row.overview,
+			"logo": row.logo,
+			"banner": row.banner,
+			"permanent": bool(row.permanent),
+			"start_date": row.start_date,
+			"end_date": row.end_date,
+			"index_order": row.index_order or 0,
+		}
+		for row in rows
+		if row.permanent or (
+			row.start_date and row.end_date and getdate(row.start_date) <= current_date <= getdate(row.end_date)
+		)
+	]
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])
 def get_home():
 	"""Everything the homepage needs in one request."""
 	base = _activity_filters()
+	preacher_counts = _preacher_gender_counts()
 	upcoming = frappe.get_all(
 		"active_taq",
 		filters=base + [["da", ">=", today()]],
@@ -221,9 +330,16 @@ def get_home():
 	return {
 		"stats": {
 			"activities": frappe.db.count("active_taq", base),
-			"preachers": frappe.db.count("waed_info", {"docstatus": ["<", 2]}),
-			"offices": len(frappe.get_all("active_taq", filters={"mak": ["is", "set"]}, pluck="mak", distinct=True)),
+			**preacher_counts,
+			"preachers": sum(preacher_counts.values()),
+			"offices": frappe.db.count("Offices"),
 		},
 		"upcoming": _serialize_activities(upcoming),
 		"latest": _serialize_activities(latest),
 	}
+
+
+@frappe.whitelist(allow_guest=True, methods=["GET"])
+def get_preacher_counts():
+	"""Return male and female preacher totals for clients that need fresh counts."""
+	return _preacher_gender_counts()

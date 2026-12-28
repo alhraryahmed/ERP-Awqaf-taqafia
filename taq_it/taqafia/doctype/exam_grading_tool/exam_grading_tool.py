@@ -29,6 +29,7 @@ from taq_it.taqafia.doctype.exam_result.exam_result import (
 
 
 GRADING_ROLES = {
+    "مرصد نتائج الإمتحانات",
     "مشرف لجان امتحانات الوعاظ",
     "مشرف رصد الامتحانات",
     "مشرف رصد امتحانات الوعاظ",

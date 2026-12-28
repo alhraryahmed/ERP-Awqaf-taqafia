@@ -6,24 +6,32 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
-  "\u0623\u0646\u0634\u0637\u0629_\u0627\u0644\u0645\u0643\u0627\u062a\u0628_section",
+  "\u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a_\u0627\u0644\u0627\u0633\u0627\u0633\u064a\u0629_section",
   "en_mak",
   "ja_mak",
   "target_audience",
+  "column_break_clts",
+  "event_logo",
   "over_view",
-  "la",
+  "preachers_activity",
   "preacher_suggestions",
+  "\u0623\u0646\u0634\u0637\u0629_\u0627\u0644\u0645\u0643\u0627\u062a\u0628_section",
   "da",
   "daa",
-  "ma",
   "loc_mak",
-  "waed"
+  "ma",
+  "column_break_iesy",
+  "la",
+  "waed",
+  "activity_attachments",
+  "attachments"
  ],
  "fields": [
   {
+   "collapsible": 1,
    "fieldname": "\u0623\u0646\u0634\u0637\u0629_\u0627\u0644\u0645\u0643\u0627\u062a\u0628_section",
    "fieldtype": "Section Break",
-   "label": "Office Activities"
+   "label": "\u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0646\u0634\u0627\u0637"
   },
   {
    "fieldname": "en_mak",
@@ -60,7 +68,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Office",
-   "options": "Department",
+   "options": "Offices",
    "reqd": 1
   },
   {
@@ -81,19 +89,22 @@
    "bold": 1,
    "fieldname": "waed",
    "fieldtype": "Button",
+   "hidden": 1,
    "label": "\u062a\u0643\u0644\u064a\u0641 \u0648\u0627\u0639\u0638 "
   },
   {
    "fieldname": "preacher_suggestions",
    "fieldtype": "Table",
    "label": "Preacher Suggestions",
-   "options": "Active Taq Preachers"
+   "options": "Active Taq Preachers",
+   "reqd": 1
   },
   {
    "fieldname": "target_audience",
-   "fieldtype": "Data",
+   "fieldtype": "Link",
    "in_list_view": 1,
    "label": "Target Audience",
+   "options": "Target Audience",
    "reqd": 1
   },
   {
@@ -101,13 +112,49 @@
    "fieldtype": "Small Text",
    "in_list_view": 1,
    "label": "Overview"
+  },
+  {
+   "fieldname": "column_break_clts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "event_logo",
+   "fieldtype": "Attach Image",
+   "label": "Event logo"
+  },
+  {
+   "fieldname": "\u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a_\u0627\u0644\u0627\u0633\u0627\u0633\u064a\u0629_section",
+   "fieldtype": "Section Break",
+   "label": "\u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0627\u0633\u0627\u0633\u064a\u0629"
+  },
+  {
+   "fieldname": "column_break_iesy",
+   "fieldtype": "Column Break"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "activity_attachments",
+   "fieldtype": "Section Break",
+   "label": "\u0645\u0631\u0641\u0642\u0627\u062a \u0627\u0644\u0646\u0634\u0627\u0637"
+  },
+  {
+   "fieldname": "attachments",
+   "fieldtype": "Table",
+   "label": "Attachments",
+   "options": "Activity_Attachments"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "preachers_activity",
+   "fieldtype": "Section Break",
+   "label": "\u0648\u0639\u0627\u0638 \u0627\u0644\u0646\u0634\u0627\u0637"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-20 19:27:41.026370",
- "modified_by": "a.alhrary@awqaf.gov.ly",
+ "modified": "2026-10-27 15:48:42.124133",
+ "modified_by": "Administrator",
  "module": "taqafia",
  "name": "mak_taq",
  "naming_rule": "Expression (old style)",

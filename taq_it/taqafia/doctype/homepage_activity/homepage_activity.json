@@ -1,0 +1,111 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:title",
+ "creation": "2026-10-20 15:08:13.132191",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "overview",
+  "column_break_fdta",
+  "logo",
+  "banner",
+  "permanent",
+  "start_date",
+  "end_date",
+  "index_order",
+  "publish"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "column_break_fdta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval: !doc.permanent",
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start date"
+  },
+  {
+   "depends_on": "eval: !doc.permanent",
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "End date"
+  },
+  {
+   "default": "0",
+   "fieldname": "publish",
+   "fieldtype": "Check",
+   "label": "Publish"
+  },
+  {
+   "fieldname": "index_order",
+   "fieldtype": "Int",
+   "label": "Index Order"
+  },
+  {
+   "fieldname": "overview",
+   "fieldtype": "Long Text",
+   "label": "Overview",
+   "reqd": 1
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach",
+   "label": "Logo",
+   "reqd": 1
+  },
+  {
+   "fieldname": "banner",
+   "fieldtype": "Attach",
+   "label": "Banner"
+  },
+  {
+   "default": "0",
+   "fieldname": "permanent",
+   "fieldtype": "Check",
+   "label": "Permanent"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-10-25 20:53:45.984130",
+ "modified_by": "Administrator",
+ "module": "taqafia",
+ "name": "Homepage Activity",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "track_seen": 1,
+ "track_views": 1
+}

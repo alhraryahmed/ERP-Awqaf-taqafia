@@ -2302,5 +2302,21 @@
   "property_type": "Data",
   "row_name": null,
   "value": "طباعة مطابقة المنصة"
+ },
+ {
+  "default_value": null,
+  "doc_type": "Target Audience",
+  "docstatus": 0,
+  "doctype": "Property Setter",
+  "doctype_or_field": "DocType",
+  "field_name": null,
+  "is_system_generated": 0,
+  "modified": "2026-10-19 15:52:49.886621",
+  "module": null,
+  "name": "Target Audience-main-title_field",
+  "property": "title_field",
+  "property_type": "Data",
+  "row_name": null,
+  "value": "target_audience"
  }
 ]

@@ -16,7 +16,7 @@
   {
    "fieldname": "signatories",
    "fieldtype": "Table",
-   "label": "signatories",
+   "label": "\u0627\u0639\u062f\u0627\u062f\u0627\u062a \u0648\u0631\u0642\u0629 \u0627\u0644\u0637\u0628\u0627\u0639\u0629",
    "options": "taqfia_signatory"
   }
  ],
@@ -24,7 +24,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-08-05 18:13:02.017968",
+ "modified": "2026-10-11 15:24:16.290998",
  "modified_by": "Administrator",
  "module": "taqafia",
  "name": "taqfia_settings",

@@ -52,12 +52,10 @@
 // For license information, please see license.txt
 
 const GRADING_ROLES = [
-    "مشرف لجان امتحانات الوعاظ",
-    "مشرف رصد الامتحانات",
-    "مشرف رصد امتحانات الوعاظ",
-    "مشرفة رصد امتحانات الواعظات",
+    "مرصد نتائج الإمتحانات",
     "رئيس قسم التقويم والقياس",
     "مدير إدارة الشؤون الثقافية"
+
 ];
 const APPROVAL_ROLES = [
     "معتمد نتائج الامتحانات",
@@ -791,8 +789,8 @@ class ExamGradingToolPage {
             this.configure_footer_for_approved_stage();
         } else {
             this.wrapper.find(".eg-action-footer").show();
-            this.wrapper.find("#btn-footer-save").show();
-            this.wrapper.find("#btn-footer-approve").show();
+            this.wrapper.find("#btn-footer-save").toggle(this.can_grade());
+            this.wrapper.find("#btn-footer-approve").toggle(this.can_approve());
             this.wrapper.find("#btn-footer-print").hide();
             this.wrapper.find(".eg-completed-lock-badge").remove();
             this.wrapper.find(".eg-stage-readonly-badge").remove();

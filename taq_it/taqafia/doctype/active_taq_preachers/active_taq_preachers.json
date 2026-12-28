@@ -8,7 +8,8 @@
   "preacher",
   "title",
   "lecture_time",
-  "lecture_duration"
+  "lecture_duration",
+  "peacher_attachment"
  ],
  "fields": [
   {
@@ -42,14 +43,19 @@
    "in_preview": 1,
    "in_standard_filter": 1,
    "label": "Lecture Duration"
+  },
+  {
+   "fieldname": "peacher_attachment",
+   "fieldtype": "Attach",
+   "label": "Attachment"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-07-30 16:50:59.588055",
- "modified_by": "a.alhrary@awqaf.gov.ly",
+ "modified": "2026-10-19 14:46:47.757600",
+ "modified_by": "Administrator",
  "module": "taqafia",
  "name": "Active Taq Preachers",
  "owner": "Administrator",
